@@ -1,0 +1,11 @@
+{
+  "name": "gradient-gaussian-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 4173 --directory dist",
+    "check": "node --check dist/app.js && node --check dist/scene.js && node --check dist/i18n.js && node --check dist/messages.js && node test-math.mjs && node tests/test-i18n.mjs",
+    "export:offline": "node scripts/export-offline.cjs"
+  }
+}

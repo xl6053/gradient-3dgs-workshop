@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171d">
+  <meta name="description" content="和小熊猫梯度一起修好 3DGS 渲染机器。从一颗高斯到最后一个像素，亲手探索协方差、相机变换、投影与颜色合成。">
+  <title>梯度的高斯工坊 · 3DGS 互动课件</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+ <button class="brand" id="home" aria-label="返回工坊总览"><span class="brand-mark">✳</span><span>梯度的高斯工坊<small>THE GAUSSIAN WORKSHOP</small></span></button>
+ <span class="edition">3DGS 互动实验室 <span class="tiny-tag">原型 v1.0</span></span>
+ <div class="top-actions"><label class="language-control" for="language"><span class="language-label">语言</span><select id="language" aria-label="选择语言"><option value="en" lang="en" data-no-i18n>English</option><option value="pt-BR" lang="pt-BR" data-no-i18n>Português</option><option value="zh-CN" lang="zh-CN" data-no-i18n>中文</option></select></label><button class="text-btn" id="manual"><span aria-hidden="true">▤</span> 图纸手册</button><button class="icon-btn" id="reset" aria-label="重置当前实验" title="重置当前实验">↺</button></div>
+</header>
+<div class="app-shell">
+ <aside class="sidebar">
+  <div class="side-intro"><span class="eyebrow">维修任务</span><h2>让光，重新流动。</h2><p>一颗高斯的成像之旅</p></div>
+  <nav id="chapters" aria-label="课程章节"></nav>
+  <div class="repair-meter"><div><span>系统修复进度</span><strong id="progress-count">0 / 5</strong></div><div class="progress-track"><i id="progress-fill"></i></div><p id="progress-caption">还有五张蓝图等待点亮</p></div>
+  <div class="side-footer"><span class="keycap">↔</span> 拖动场景探索 · 滚轮缩放<br><span>适合课堂演示与自主探索</span></div>
+ </aside>
+ <main>
+  <div class="lesson-heading"><div><div class="eyebrow" id="lesson-kicker">欢迎来到高斯工坊</div><h1 id="lesson-title">一颗高斯，如何变成一个像素？</h1><p id="lesson-description">渲染机器停摆了。和小熊猫梯度一起，把它修好。</p></div><span class="live-badge" id="lesson-badge"><i></i> 系统离线</span></div>
+  <div class="workspace intro" id="workspace">
+   <section class="experiment" aria-label="互动实验区">
+    <div class="view-topline"><span id="view-label">RENDER ENGINE / 渲染机械台</span><span class="view-hint" id="view-hint">可拖动查看</span></div>
+    <div id="viewport"><canvas id="scene" aria-label="可交互三维高斯场景"></canvas><div id="stage-overlay"></div><div id="webgl-error" hidden>三维画面无法启动。请使用支持 WebGL 的现代浏览器，或开启浏览器硬件加速。公式和二维实验仍可使用。</div></div>
+    <div class="view-bottomline"><span id="scene-status"><i class="status-light"></i> 等待维修指令</span><span id="coordinate-hint">WORLD SPACE</span></div>
+   </section>
+   <aside class="control-panel" id="controls" aria-label="实验控制面板"></aside>
+  </div>
+  <section class="mentor" aria-label="梯度的提示"><div id="panda-avatar" class="panda-avatar"></div><div class="mentor-copy"><div><strong>梯度</strong><span>你的高斯维修搭档</span></div><p id="dialogue" aria-live="polite"></p></div><button id="action" class="primary-btn">一起修好它</button></section>
+  <footer class="lesson-footer"><span>从世界空间出发，抵达屏幕上的每一束光。</span><a href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/" target="_blank" rel="noopener">基于 3D Gaussian Splatting 原论文</a></footer>
+ </main>
+</div>
+<dialog id="blueprint-modal"><div class="modal-head"><div><span class="eyebrow">维修参考资料</span><h2>高斯渲染 · 图纸手册</h2></div><button id="close-manual" class="icon-btn" aria-label="关闭手册">×</button></div><div class="manual-content">
+ <section><h3>从照片到可渲染的场景</h3><p>3DGS 以 SfM（运动恢复结构）得到的相机与稀疏点云为起点，用显式三维高斯表示场景，通过可微渲染、梯度优化与密度控制学习参数。它结合多视几何和可微优化；原始方法不依赖大型神经网络逐点预测颜色。</p></section>
+ <section><h3>一颗高斯的五类属性</h3><p><b>μ</b> 是三维中心；<b>q</b> 是归一化旋转四元数；<b>s</b> 是三个正尺度；<b>SH</b> 是随观察方向变化的球谐颜色系数；<b>o</b> 是不透明度。</p><div class="formula">G(x) = exp[−½ (x − μ)<sup>T</sup> Σ<sup>−1</sup> (x − μ)]<br>Σ = R<sub>q</sub> S S<sup>T</sup> R<sub>q</sub><sup>T</sup>，S = diag(s)</div><p>中心越近，权重越高。μ 决定高斯在哪里；q 与 s 决定协方差，也就是方向与扩散范围。可视化中的椭球是等权重面，并非有硬边界的实体。</p></section>
+ <section><h3>世界坐标 → 相机坐标</h3><div class="formula">W = [ R | −RC ]<br>μ<sub>c</sub> = R(μ<sub>w</sub> − C)<br>Σ<sub>c</sub> = RΣ<sub>w</sub>R<sup>T</sup></div><p>C 是相机在世界中的中心；齐次 W 的最后一行是 [0, 0, 0, 1]。本课固定 C，只校准方向。R 的三行分别是相机 right、up、forward 在世界中的单位方向。移动坐标系的描述，高斯和真实相机都不会移动。</p><p class="fine-print">坐标约定：本课相机 x 向右、y 向上、z 向前，因此为左手相机坐标；R 是正交换基矩阵，满足 RRᵀ = I。Three.js 内部使用 z 向后的右手相机，显示时已转换。本课屏幕 v 向上；浏览器像素 y 向下只影响绘制符号。</p></section>
+ <section><h3>透视投影的局部近似</h3><div class="formula">f(x,y,z) = (f<sub>x</sub>x/z + c<sub>x</sub>, f<sub>y</sub>y/z + c<sub>y</sub>)<br>J = [ f<sub>x</sub>/z, 0, −f<sub>x</sub>x/z² ; 0, f<sub>y</sub>/z, −f<sub>y</sub>y/z² ]<br>Σ<sub>2D</sub> ≈ JΣ<sub>c</sub>J<sup>T</sup></div><p>在高斯中心处求导。J 是 2×3，描述中心附近的小位移如何投影；它是局部仿射近似，有限大小的三维高斯经过透视投影，并不严格还是二维高斯。</p></section>
+ <section><h3>从前往后的颜色合成</h3><div class="formula">C = ∑<sub>i</sub> c<sub>i</sub> α<sub>i</sub> ∏<sub>j&lt;i</sub>(1 − α<sub>j</sub>) + T<sub>end</sub>C<sub>bg</sub><br>α<sub>i</sub>(p) = o<sub>i</sub> G<sub>i,2D</sub>(p)</div><p>前面的高斯遮挡后面的贡献。本关固定观察同一个像素，各球给出该像素处的有效 α，并固定背景；排序改变，颜色就改变。这里的运算颜色按线性 RGB 计算，预览色块以固定方式映射到屏幕，目标和结果保持一致。</p></section>
+ <a class="source-link" href="https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/3d_gaussian_splatting_low.pdf" target="_blank" rel="noopener">阅读 Kerbl 等人的 3DGS 原始论文（2023）</a>
+</div></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body></html>
