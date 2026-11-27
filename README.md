@@ -1,6 +1,6 @@
 # Gradient’s Gaussian Workshop
 
-[Play online](https://gradient-gaussian-workshop.appealingmonad9.chatgpt.site) — public classroom link, no sign-in required.
+[Play online](https://xl6053.github.io/gradient-3dgs-workshop/) — public classroom link, no sign-in required.
 
 An interactive 3D Gaussian Splatting lesson for classroom demonstrations and independent exploration. Help Gradient the red panda repair a rendering engine, one mathematical module at a time.
 
